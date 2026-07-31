@@ -1,0 +1,147 @@
+{% extends "beneficiaries/base_dashboard.html" %}
+{% load beneficiary_extras %}
+
+{% block title %}سجل المستفيدين{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+  <div class="dashboard-header">
+    <h1>سجل المستفيدين</h1>
+    <div style="display:flex; gap:10px;">
+      <a class="btn btn-gold btn-sm" href="{% url 'export_excel' %}?q={{ query }}&from={{ date_from }}&to={{ date_to }}">⬇ تصدير Excel</a>
+    </div>
+  </div>
+
+  <div class="dashboard-tabs">
+    <a href="{% url 'dashboard' %}" class="active">كل السجلات (الزيارات)</a>
+    <a href="{% url 'repeat_beneficiaries' %}">المستفيدون (مجمّعة بالأشخاص)</a>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="num">{{ total_count }}</div>
+      <div class="label">إجمالي السجلات</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">{{ today_count }}</div>
+      <div class="label">تسجيلات اليوم</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">{{ unique_people }}</div>
+      <div class="label">عدد المستفيدين الفريدين</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="num">{{ repeat_people }}</div>
+      <div class="label">مستفيدون أخذوا أكثر من مرة</div>
+    </div>
+  </div>
+
+  {% if nationality_chart_data.labels %}
+  <div class="dome-card chart-card">
+    <h3>توزيع المستفيدين حسب الجنسية</h3>
+    <div class="chart-wrap">
+      <canvas id="nationalityChart" height="220"></canvas>
+    </div>
+  </div>
+  {{ nationality_chart_data|json_script:"nationality-chart-data" }}
+  <script>
+    (function () {
+      var raw = document.getElementById('nationality-chart-data').textContent;
+      var data = JSON.parse(raw);
+      var ctx = document.getElementById('nationalityChart');
+      var palette = ['#149678', '#c9952f', '#2c6e8f', '#8a4f9e', '#c0392b', '#3d8b56', '#647178', '#a0773c'];
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            data: data.counts,
+            backgroundColor: data.labels.map(function (_, i) { return palette[i % palette.length]; }),
+            borderWidth: 0,
+          }]
+        },
+        options: {
+          plugins: {
+            legend: { position: 'bottom', rtl: true, labels: { font: { family: 'Almarai' } } }
+          }
+        }
+      });
+    })();
+  </script>
+  {% endif %}
+
+  <div class="toolbar">
+    <form class="search-box filters-form" method="get">
+      <input type="text" name="q" value="{{ query }}" placeholder="ابحث بالاسم أو الجوال أو رقم الهوية..." />
+      <label class="date-label">من
+        <input type="date" name="from" value="{{ date_from }}" />
+      </label>
+      <label class="date-label">إلى
+        <input type="date" name="to" value="{{ date_to }}" />
+      </label>
+      <button type="submit" class="btn btn-ghost btn-sm">تصفية</button>
+      {% if query or date_from or date_to %}
+        <a class="btn btn-ghost btn-sm" href="{% url 'dashboard' %}">إلغاء التصفية</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    {% if page_obj %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>الاسم الكامل</th>
+          <th>رقم الجوال</th>
+          <th>رقم الهوية</th>
+          <th>الجنسية</th>
+          <th>عدد المرات</th>
+          <th>تاريخ التسجيل</th>
+          <th>تواصل</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in page_obj %}
+        <tr>
+          <td>{{ b.full_name }}</td>
+          <td>{{ b.phone_number }}</td>
+          <td>{{ b.national_id|default:"—" }}</td>
+          <td>{{ b.nationality|nat_label|default:"—" }}</td>
+          <td>
+            {% if b.visits > 1 %}
+              <span class="badge badge-gold">{{ b.visits }} مرات</span>
+            {% else %}
+              <span class="badge">مرة واحدة</span>
+            {% endif %}
+          </td>
+          <td>{{ b.created_at|date:"Y-m-d H:i" }}</td>
+          <td style="display:flex; gap:10px;">
+            <a class="whatsapp-link" href="{{ b.phone_number|whatsapp_link }}" target="_blank" rel="noopener">
+              واتساب ↗
+            </a>
+            <a class="whatsapp-link" style="color:var(--gold);" href="{% url 'receipt' b.pk %}" target="_blank" rel="noopener">
+              🖨️ إيصال
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">لا توجد نتائج مطابقة.</div>
+    {% endif %}
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&from={{ date_from }}&to={{ date_to }}">السابق</a>
+    {% endif %}
+    <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&from={{ date_from }}&to={{ date_to }}">التالي</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

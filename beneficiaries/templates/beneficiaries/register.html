@@ -1,0 +1,110 @@
+{% load static %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تسجيل مستفيدي المكتبة - جمعية داعي</title>
+    <link rel="icon" href="{% static 'beneficiaries/img/logo.png' %}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'beneficiaries/css/style.css' %}" />
+  </head>
+  <body>
+    {% if request.user.is_authenticated %}
+      <a href="{% url 'dashboard' %}" class="staff-login-fab">
+        📊 لوحة التحكم
+      </a>
+    {% else %}
+      <a href="{% url 'login' %}" class="staff-login-fab">
+        🔒 دخول الموظفين
+      </a>
+    {% endif %}
+
+    <a href="{% url 'register_en' %}" class="lang-switch-fab">
+      🌐 English
+    </a>
+
+    <div class="public-screen">
+      <div class="public-header">
+        <img src="{% static 'beneficiaries/img/logo.png' %}" alt="شعار جمعية داعي" />
+        <h1>تسجيل مستفيدي المكتبة</h1>
+        <p>جمعية داعي للدعوة والإرشاد وتوعية الجاليات بجنوب حائل</p>
+      </div>
+
+      <div class="form-wrap">
+        <div class="dome-card form-card">
+          {% if success_count %}
+            <div class="alert alert-success">
+              ✅ تم تسجيل البيانات بنجاح.
+              {% if success_count|add:"0" > 1 %}
+                هذه الزيارة رقم <strong>{{ success_count }}</strong> لهذا المستفيد من المكتبة.
+              {% else %}
+                هذه أول زيارة مسجّلة لهذا المستفيد.
+              {% endif %}
+              {% if new_id %}
+                <div style="margin-top:10px;">
+                  <a class="btn btn-gold btn-sm" href="{% url 'receipt' new_id %}" target="_blank" rel="noopener">
+                    🖨️ طباعة / حفظ إيصال PDF
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if form.errors %}
+            <div class="alert alert-error">
+              يرجى تصحيح الأخطاء أدناه قبل الإرسال.
+            </div>
+          {% endif %}
+
+          <h2>بيانات المستفيد</h2>
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+              <label for="{{ form.full_name.id_for_label }}">الاسم الكامل</label>
+              {{ form.full_name }}
+              {% if form.full_name.errors %}
+                <span class="field-errors">{{ form.full_name.errors|join:"، " }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.phone_number.id_for_label }}">رقم الجوال</label>
+              {{ form.phone_number }}
+              {% if form.phone_number.errors %}
+                <span class="field-errors">{{ form.phone_number.errors|join:"، " }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.national_id.id_for_label }}">
+                رقم الهوية <span class="hint">(اختياري)</span>
+              </label>
+              {{ form.national_id }}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.nationality.id_for_label }}">
+                الجنسية <span class="hint">(اختياري)</span>
+              </label>
+              {{ form.nationality }}
+            </div>
+
+            <button type="submit" class="btn btn-primary">تسجيل البيانات</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="public-footer">
+        © {% now "Y" %} جمعية داعي للدعوة والإرشاد وتوعية الجاليات بجنوب حائل
+      </div>
+    </div>
+  </body>
+</html>

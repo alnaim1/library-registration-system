@@ -1,0 +1,82 @@
+{% extends "beneficiaries/base_dashboard.html" %}
+{% load beneficiary_extras %}
+
+{% block title %}المستفيدون{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+  <div class="dashboard-header">
+    <h1>المستفيدون (مجمّعة بالشخص)</h1>
+  </div>
+
+  <div class="dashboard-tabs">
+    <a href="{% url 'dashboard' %}">كل السجلات (الزيارات)</a>
+    <a href="{% url 'repeat_beneficiaries' %}" class="active">المستفيدون (مجمّعة بالأشخاص)</a>
+  </div>
+
+  <div class="toolbar">
+    <form class="search-box" method="get">
+      <input type="text" name="q" value="{{ query }}" placeholder="ابحث بالاسم أو الجوال..." />
+      <button type="submit" class="btn btn-ghost btn-sm">بحث</button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    {% if page_obj %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>الاسم (آخر تسجيل)</th>
+          <th>رقم الجوال</th>
+          <th>الجنسية</th>
+          <th>عدد مرات الأخذ</th>
+          <th>آخر زيارة</th>
+          <th>السجل الكامل</th>
+          <th>تواصل</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in page_obj %}
+        <tr>
+          <td>{{ r.full_name }}</td>
+          <td>{{ r.phone_number }}</td>
+          <td>{{ r.nationality|nat_label|default:"—" }}</td>
+          <td>
+            {% if r.visits > 1 %}
+              <span class="badge badge-gold">{{ r.visits }} مرات</span>
+            {% else %}
+              <span class="badge">مرة واحدة</span>
+            {% endif %}
+          </td>
+          <td>{{ r.last_visit|date:"Y-m-d H:i" }}</td>
+          <td><a href="{% url 'dashboard' %}?q={{ r.phone_number }}">عرض السجل</a></td>
+          <td style="display:flex; gap:10px;">
+            <a class="whatsapp-link" href="{{ r.phone_number|whatsapp_link }}" target="_blank" rel="noopener">
+              واتساب ↗
+            </a>
+            <a class="whatsapp-link" style="color:var(--gold);" href="{% url 'receipt' r.id %}" target="_blank" rel="noopener">
+              🖨️ إيصال
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">لا توجد نتائج مطابقة.</div>
+    {% endif %}
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}">السابق</a>
+    {% endif %}
+    <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&q={{ query }}">التالي</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% load static %}
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library Beneficiary Registration - Daei Association</title>
+    <link rel="icon" href="{% static 'beneficiaries/img/logo.png' %}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'beneficiaries/css/style.css' %}" />
+  </head>
+  <body>
+    {% if request.user.is_authenticated %}
+      <a href="{% url 'dashboard' %}" class="staff-login-fab">
+        📊 Dashboard
+      </a>
+    {% else %}
+      <a href="{% url 'login' %}" class="staff-login-fab">
+        🔒 Staff Login
+      </a>
+    {% endif %}
+
+    <a href="{% url 'register' %}" class="lang-switch-fab">
+      🌐 العربية
+    </a>
+
+    <div class="public-screen">
+      <div class="public-header">
+        <img src="{% static 'beneficiaries/img/logo.png' %}" alt="Daei Association logo" />
+        <h1>Library Beneficiary Registration</h1>
+        <p>Daei Association for Dawah, Guidance &amp; Community Outreach – South Hail</p>
+      </div>
+
+      <div class="form-wrap">
+        <div class="dome-card form-card">
+          {% if success_count %}
+            <div class="alert alert-success">
+              ✅ Registration successful.
+              {% if success_count|add:"0" > 1 %}
+                This is visit number <strong>{{ success_count }}</strong> for this beneficiary.
+              {% else %}
+                This is the first recorded visit for this beneficiary.
+              {% endif %}
+              {% if new_id %}
+                <div style="margin-top:10px;">
+                  <a class="btn btn-gold btn-sm" href="{% url 'receipt' new_id %}" target="_blank" rel="noopener">
+                    🖨️ Print / Save Receipt (PDF)
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if form.errors %}
+            <div class="alert alert-error">
+              Please correct the errors below before submitting.
+            </div>
+          {% endif %}
+
+          <h2>Beneficiary Details</h2>
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+              <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+              {{ form.full_name }}
+              {% if form.full_name.errors %}
+                <span class="field-errors">{{ form.full_name.errors|join:", " }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.phone_number.id_for_label }}">Phone Number</label>
+              {{ form.phone_number }}
+              {% if form.phone_number.errors %}
+                <span class="field-errors">{{ form.phone_number.errors|join:", " }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.national_id.id_for_label }}">
+                National ID <span class="hint">(optional)</span>
+              </label>
+              {{ form.national_id }}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.nationality.id_for_label }}">
+                Nationality <span class="hint">(optional)</span>
+              </label>
+              {{ form.nationality }}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Submit Registration</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="public-footer">
+        © {% now "Y" %} Daei Association for Dawah, Guidance &amp; Community Outreach – South Hail
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}لوحة التحكم{% endblock %} - جمعية داعي</title>
+    <link rel="icon" href="{% static 'beneficiaries/img/logo.png' %}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'beneficiaries/css/style.css' %}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="brand">
+        <img src="{% static 'beneficiaries/img/logo.png' %}" alt="شعار جمعية داعي" />
+        <div class="brand-text">
+          <strong>جمعية داعي</strong>
+          <span>لوحة تحكم مكتبة المستفيدين</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span>أهلاً، {{ request.user.get_username }}</span>
+        <a href="{% url 'register' %}">صفحة التسجيل</a>
+        <a href="{% url 'logout' %}">تسجيل الخروج</a>
+      </div>
+    </div>
+
+    {% block content %}{% endblock %}
+  </body>
+</html>
